@@ -1,0 +1,544 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body><title>Fita Cassete: Som em Ímãs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=DM+Mono:wght@400;500&family=Kalam:wght@400;700&display=swap">
+<style>
+/* Layout: uma lâmina por tela + painel de toca-fitas fixo embaixo. Vermelho = polo N, azul = polo S em todos os desenhos. */
+:root{
+  --paper:#E6ECF4; --card:#FFFFFF; --ink:#141B33; --soft:#465070; --line:#B9C4D8;
+  --n:#CF1F3A; --s:#1F5FD0; --y:#FFC531; --oxide:#5B3424;
+  --disp:"Archivo","Arial Black",Arial,sans-serif; --body:"Archivo",Arial,sans-serif;
+  --mono:"DM Mono",Consolas,monospace; --hand:"Kalam","Segoe Print",cursive;
+  --u:10px; --gl:max(16px,env(safe-area-inset-left,0px)); --gr:max(16px,env(safe-area-inset-right,0px));
+}
+@media (min-width:900px){:root{--u:min(1vw,1.85vh);--gl:max(calc(var(--u)*4),env(safe-area-inset-left,0px));--gr:max(calc(var(--u)*4),env(safe-area-inset-right,0px))}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:max(15px,calc(var(--u)*1.6));line-height:1.42;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+main{flex:1;min-height:0;position:relative}
+.s{height:100%;overflow-y:auto;overflow-x:hidden;padding-block:calc(var(--u)*2.6) calc(var(--u)*2);padding-left:var(--gl);padding-right:var(--gr);display:flex;flex-direction:column;gap:calc(var(--u)*1.6)}
+h1,h2{font-family:var(--disp);font-stretch:118%;font-weight:850;line-height:1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:max(27px,calc(var(--u)*4))}
+h3{margin:0;font-size:1.12em;font-weight:750}
+p{margin:0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:calc(var(--u)*1)}
+.lei{font-family:var(--mono);font-size:max(13px,calc(var(--u)*1.25));color:var(--soft)}
+.two{flex:none;min-height:0;display:grid;gap:calc(var(--u)*2.6);grid-template-columns:minmax(0,1fr)}
+.two>*{min-width:0}
+.col{display:flex;flex-direction:column;gap:calc(var(--u)*1.4);justify-content:center}
+.sim{display:flex;flex-direction:column;background:var(--card);border-radius:6px;overflow:hidden;min-height:0}
+.cv{position:relative;flex:none;height:280px}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.ctl{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.9) calc(var(--u)*1.8);align-items:center;padding:calc(var(--u)*1.1) calc(var(--u)*1.6);border-top:2px solid var(--paper);font-size:.9em}
+.ctl label{display:flex;align-items:center;gap:8px;flex:1 1 190px;min-width:0}
+.ctl label.ck{flex:0 1 auto}
+.ctl input[type=range]{flex:1;min-width:60px;accent-color:var(--n);height:30px}
+.ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--s)}
+.btn{border:2px solid var(--ink);background:var(--card);border-radius:6px;padding:.38em .85em;font-weight:700;min-height:40px}
+.btn:hover{background:var(--y)}
+.btn.on{background:var(--ink);color:#fff}
+.f{background:var(--y);padding:calc(var(--u)*1.2) calc(var(--u)*1.7);font-family:var(--mono);font-size:max(21px,calc(var(--u)*2.7));font-weight:500;line-height:1.15;border-radius:4px}
+.f small{display:block;font-family:var(--body);font-size:max(13px,calc(var(--u)*1.25));font-weight:500;line-height:1.4;margin-top:.5em}
+.read{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:max(16px,calc(var(--u)*1.8));font-weight:500}
+.N{color:var(--n);font-weight:750}.S{color:var(--s);font-weight:750}
+@media(min-width:900px){
+ .two{flex:1;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+ .two.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .sim .cv{flex:1;height:auto;min-height:calc(var(--u)*20)}
+}
+/* capa */
+#capa{background:var(--y);justify-content:center}
+.capa{display:grid;gap:calc(var(--u)*4);align-items:center}
+h1{font-size:max(min(46px,10.8vw),calc(var(--u)*4));line-height:.9}
+@media(min-width:900px){h1{font-size:calc(var(--u)*8)}}
+.capa .sub{font-size:max(18px,calc(var(--u)*2.1));max-width:26ch;margin-top:calc(var(--u)*2);line-height:1.3}
+.k7{position:relative;width:100%;max-width:calc(var(--u)*56)}
+.k7 svg{display:block;width:100%;height:auto}
+.k7 .lab{position:absolute;left:11%;right:11%;top:10%;height:20%;display:grid;grid-template-columns:1fr 1fr .6fr;gap:3%}
+.k7 .lab input{width:100%;min-width:0;border:0;border-bottom:2px solid var(--line);background:transparent;font-family:var(--hand);font-size:max(14px,calc(var(--u)*1.8));color:var(--s);padding:0 4px;border-radius:0}
+.k7 .lab input::placeholder{color:#6a7697;opacity:1}
+.dica{margin-top:calc(var(--u)*1.6);font-size:.9em}
+.spin{transform-box:fill-box;transform-origin:center;animation:sp 4s linear infinite}
+@keyframes sp{to{transform:rotate(-360deg)}}
+.ladoA ul,.ladoB ul{font-size:1.18em;gap:calc(var(--u)*1.7)}
+@media(min-width:900px){.capa{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+/* anatomia */
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.parts button,.tl button,.op button{text-align:left;border:2px solid transparent;background:var(--card);border-radius:6px;padding:.55em .75em;font-weight:700;min-height:44px}
+.parts button:hover,.tl button:hover,.op button:hover{border-color:var(--ink)}
+.parts button[aria-pressed=true]{background:var(--ink);color:#fff}
+#partTxt{min-height:8.4em}
+.hl{fill:none;stroke:var(--n);stroke-width:5;stroke-dasharray:9 6}
+.figure{margin:0;display:flex;align-items:center;min-height:0}
+.figure svg{width:100%;height:auto;max-height:100%}
+/* linha do tempo */
+.tl{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tl b{display:block;font-family:var(--mono);font-size:1.15em;font-weight:500}
+.tl span{font-size:.85em;font-weight:500}
+.tl button[aria-pressed=true]{background:var(--oxide);color:#fff}
+.tlbox{flex:1;display:grid;gap:calc(var(--u)*3);align-items:center}
+.ano{overflow-wrap:normal;font-family:var(--disp);font-stretch:125%;font-weight:900;font-size:max(min(76px,19vw),calc(var(--u)*6));line-height:.85;letter-spacing:-.04em;color:var(--n)}
+.tlbox p{font-size:max(17px,calc(var(--u)*2));max-width:34ch}
+@media(min-width:900px){.ano{font-size:calc(var(--u)*15)}.tl{grid-template-columns:repeat(7,minmax(0,1fr))}.tlbox{grid-template-columns:auto 1fr}}
+.scroll{overflow-x:auto;flex:1;display:flex;align-items:center}
+.scroll svg{width:100%;min-width:680px;height:auto;max-height:100%}
+/* conta, listas, futuro, quiz */
+.steps{display:flex;flex-direction:column;gap:calc(var(--u)*1)}
+.steps>div{background:var(--card);border-radius:4px;padding:calc(var(--u)*.9) calc(var(--u)*1.5);font-family:var(--mono);font-size:max(15px,calc(var(--u)*2))}
+.steps>div.res{background:var(--y);font-weight:500}
+ul.big{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.15)}
+ul.big b{display:block}
+.ladoA,.ladoB{padding:calc(var(--u)*2.2);border-radius:6px;color:#fff;display:flex;flex-direction:column;gap:calc(var(--u)*1.5)}
+.ladoA{background:var(--s)}.ladoB{background:var(--oxide)}
+.ladoA h3,.ladoB h3{font-family:var(--disp);font-stretch:118%;font-size:max(21px,calc(var(--u)*2.4))}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--u)*1) calc(var(--u)*1.2);align-items:center;font-family:var(--mono)}
+.bars div{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.bars i{display:block;height:calc(var(--u)*3.2);background:var(--s);border-radius:0 4px 4px 0;border:2px solid var(--s)}
+.bars .meta i{background:transparent;border-style:dashed}
+.op{display:grid;gap:10px}
+@media(min-width:900px){.op{grid-template-columns:1fr 1fr}}
+.op button.ok{background:#176B3A;color:#fff}.op button.no{background:var(--n);color:#fff}
+.op button:disabled{cursor:default}
+.team{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.team output{font-family:var(--mono);font-size:1.6em;min-width:1.4em;text-align:center}
+.q{font-size:max(21px,calc(var(--u)*2.9));font-weight:750;line-height:1.2;text-wrap:balance;max-width:34ch}
+#fim{background:var(--ink);color:#fff}
+#fim a{color:var(--y)}
+#fim .lei{color:#C3CCE4}
+/* painel */
+.deck{background:var(--ink);color:#fff;display:flex;align-items:center;gap:calc(var(--u)*.8);padding-block:8px;padding-left:var(--gl);padding-right:var(--gr)}
+.deck button{background:#2A3456;border:0;color:#fff;border-radius:4px;min-height:44px;min-width:42px;padding:0 calc(var(--u)*1);font-weight:700;font-size:max(13px,calc(var(--u)*1.2));border-bottom:3px solid #0a0f20}
+.deck button:hover{background:#3b4874}.deck button:active{transform:translateY(2px);border-bottom-width:1px}
+.deck .play{background:var(--y);color:var(--ink);padding:0 calc(var(--u)*2)}.deck .play:hover{background:#ffd567}
+.deck button:focus-visible{outline-color:var(--y)}
+.cnt{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.deck svg{height:40px;width:86px;display:none}
+.gap{flex:1}
+#tempo[data-p=late]{background:var(--n)}
+.wide{display:none!important}
+@media(min-width:900px){.deck svg{display:block}.wide{display:inline-block!important}.nar{display:none}}
+.pan{position:absolute;right:0;top:0;bottom:0;width:min(430px,100%);background:var(--card);box-shadow:-8px 0 30px #141b3340;z-index:5;padding-block:20px;padding-left:20px;padding-right:max(20px,env(safe-area-inset-right,0px));overflow-y:auto;display:flex;flex-direction:column;gap:14px;font-size:16px}
+.pan ol{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.pan li button{width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:4px;font-weight:600}
+.pan li button:hover{background:var(--paper)}.pan li button[aria-current]{background:var(--y)}
+.pan .x{align-self:flex-end}
+.fala{font-size:18px;line-height:1.5;white-space:pre-line}
+.pan input[type=number]{width:70px;padding:6px;border:2px solid var(--line);border-radius:4px}
+</style>
+
+<main id="main">
+
+<section class="s" id="capa" data-t="Capa" data-w="1" data-p="1">
+ <div class="capa">
+  <div>
+   <h1>Fita<br>cassete</h1>
+   <p class="sub">Como uma tira de plástico guarda música usando nada além de ímãs.</p>
+   <p class="dica">Escrevam na etiqueta os nomes da dupla e a turma.</p>
+  </div>
+  <div class="k7">
+   <svg viewBox="0 0 502 319" role="img" aria-label="Fita cassete com etiqueta">
+    <rect x="1" y="1" width="500" height="317" rx="16" fill="#141B33"/>
+    <path d="M95 318 L108 258 H394 L407 318Z" fill="#232D50"/>
+    <rect x="32" y="20" width="438" height="222" rx="8" fill="#fff"/>
+    <rect x="32" y="198" width="438" height="16" fill="#CF1F3A"/><rect x="32" y="214" width="438" height="14" fill="#1F5FD0"/>
+    <rect x="92" y="104" width="318" height="84" rx="42" fill="#141B33"/>
+    <clipPath id="jan"><rect x="196" y="114" width="110" height="64" rx="5"/></clipPath>
+    <rect x="196" y="114" width="110" height="64" rx="5" fill="#8793B3"/>
+    <g clip-path="url(#jan)"><circle cx="145" cy="146" r="92" fill="#5B3424"/><circle cx="357" cy="146" r="66" fill="#5B3424"/></g>
+    <g id="hubs"></g>
+    <g fill="#8793B3"><circle cx="18" cy="18" r="6"/><circle cx="484" cy="18" r="6"/><circle cx="18" cy="300" r="6"/><circle cx="484" cy="300" r="6"/><circle cx="251" cy="250" r="5"/></g>
+    <g fill="#E6ECF4"><circle cx="150" cy="292" r="10"/><circle cx="352" cy="292" r="10"/><rect x="194" y="282" width="16" height="16" rx="2"/><rect x="292" y="282" width="16" height="16" rx="2"/></g>
+    <text x="50" y="136" font-family="Archivo,Arial" font-weight="900" font-size="30" fill="#CF1F3A">A</text>
+   </svg>
+   <div class="lab"><input id="nome1" aria-label="Nome da primeira pessoa" placeholder="Nome 1" maxlength="22"><input id="nome2" aria-label="Nome da segunda pessoa" placeholder="Nome 2" maxlength="22"><input id="turma" aria-label="Turma" placeholder="Turma" maxlength="10"></div>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="anatomia" data-t="O que tem dentro" data-w="1.2" data-p="1" hidden>
+ <div class="head"><h2>O que tem dentro?</h2><span class="lei">Cliquem em cada peça</span></div>
+ <div class="two">
+  <figure class="figure"><svg viewBox="0 0 560 400" role="img" aria-label="Fita cassete aberta, com a fita passando pelo cabeçote e pelo capstan">
+   <rect x="28" y="8" width="504" height="318" rx="16" fill="#fff" stroke="#141B33" stroke-width="5"/>
+   <circle cx="174" cy="140" r="96" fill="#5B3424"/><circle cx="386" cy="140" r="64" fill="#5B3424"/>
+   <path d="M78 140 L58 284 Q60 302 76 302 H484 Q500 302 502 284 L450 140" fill="none" stroke="#5B3424" stroke-width="4"/>
+   <circle cx="70" cy="290" r="12" fill="#8793B3"/><circle cx="490" cy="290" r="12" fill="#8793B3"/>
+   <g id="hubs2"></g>
+   <rect x="252" y="284" width="56" height="15" rx="3" fill="#FFC531"/>
+   <path d="M250 384 V318 Q250 304 264 304 H277 V334 H283 V304 H296 Q310 304 310 318 V384Z" fill="#8793B3" stroke="#141B33" stroke-width="3"/>
+   <g stroke="#CF1F3A" stroke-width="5"><path d="M246 344H314M246 355H314M246 366H314"/></g>
+   <circle cx="402" cy="293" r="7" fill="#141B33"/><circle cx="402" cy="327" r="23" fill="#465070"/><circle cx="402" cy="327" r="6" fill="#fff"/>
+   <rect x="46" y="4" width="36" height="14" fill="#CF1F3A"/>
+   <ellipse id="hl" class="hl" cx="280" cy="340" rx="50" ry="56"/>
+  </svg></figure>
+  <div class="col"><div class="parts" id="parts"></div><div id="partTxt"></div></div>
+ </div>
+</section>
+
+<section class="s" id="historia" data-t="Linha do tempo" data-w="1.2" data-p="2" hidden>
+ <div class="head"><h2>Mais de 120 anos rebobinados</h2><span class="lei">Cliquem em um ano</span></div>
+ <div class="tlbox"><div class="ano" id="ano">1963</div><div class="col"><h3 id="tlh"></h3><p id="tlp"></p></div></div>
+ <div class="tl" id="tl"></div>
+</section>
+
+<section class="s" id="caminho" data-t="O caminho do som" data-w="0.9" data-p="1" hidden>
+ <div class="head"><h2>O som vira ímã e volta a ser som</h2><span class="lei">A mesma Física, nos dois sentidos</span></div>
+ <div class="scroll"><svg viewBox="0 0 1060 400" role="img" aria-label="Gravar: som, microfone, corrente, cabeçote, fita. Ouvir: fita, cabeçote, tensão, amplificador e alto-falante, som." font-family="Archivo,Arial" fill="#141B33">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#141B33"/></marker></defs>
+  <text x="20" y="40" font-weight="800" font-size="24" fill="#CF1F3A">Gravar: corrente cria campo (Oersted)</text>
+  <text x="20" y="390" font-weight="800" font-size="24" fill="#1F5FD0">Ouvir: campo que varia cria tensão (Faraday)</text>
+  <g font-size="19" font-weight="700" text-anchor="middle">
+   <g fill="#fff"><rect x="20" y="74" width="180" height="90" rx="6"/><rect x="300" y="74" width="180" height="90" rx="6"/><rect x="580" y="74" width="180" height="90" rx="6"/><rect x="300" y="248" width="180" height="90" rx="6"/><rect x="20" y="248" width="180" height="90" rx="6"/><rect x="580" y="248" width="180" height="90" rx="6"/></g>
+   <rect x="880" y="74" width="160" height="264" rx="6" fill="#5B3424"/>
+   <text x="110" y="114">Som</text><text x="390" y="114">Microfone</text><text x="670" y="114" font-size="17">Cabeçote gravador</text>
+   <text x="670" y="288" font-size="17">Cabeçote leitor</text><text x="390" y="288">Alto-falante</text><text x="110" y="288">Som</text>
+   <text x="960" y="196" fill="#fff">Fita</text>
+   <g font-size="15" font-weight="500"><text x="110" y="140">pressão do ar</text><text x="390" y="140">membrana vibra</text><text x="670" y="140">eletroímã</text><text x="670" y="314">bobina</text><text x="390" y="314">força magnética</text><text x="110" y="314">pressão do ar</text><text x="960" y="222" fill="#fff">guarda o campo</text></g>
+   <g stroke="#141B33" stroke-width="3" marker-end="url(#ar)"><path d="M204 119H294" marker-end="url(#ar)"/><path d="M484 119H574" marker-end="url(#ar)"/><path d="M764 119H874" marker-end="url(#ar)"/><path d="M876 293H766" marker-end="url(#ar)"/><path d="M576 293H486" marker-end="url(#ar)"/><path d="M296 293H206" marker-end="url(#ar)"/></g>
+   <g font-size="15" font-weight="600"><text x="249" y="108">vibra</text><text x="529" y="108">corrente</text><text x="819" y="108">campo B</text><text x="821" y="280">fluxo varia</text><text x="531" y="280">tensão</text><text x="251" y="280">vibra</text></g>
+  </g>
+ </svg></div>
+</section>
+
+<section class="s" id="oersted" data-t="Física 1: Oersted" data-w="1.4" data-p="1" hidden>
+ <div class="head"><h2>Corrente elétrica cria campo magnético</h2><span class="lei">Física 1 · Lei de Oersted</span></div>
+ <div class="two">
+  <div class="sim"><div class="cv"><canvas id="cO" aria-label="Simulação de um solenoide com linhas de campo e uma bússola"></canvas></div>
+   <div class="ctl"><label for="oI">Corrente <input id="oI" type="range" min="-10" max="10" step="0.5" value="6"></label><label for="oN">Espiras <input id="oN" type="range" min="50" max="500" step="10" value="250"></label><label class="ck" for="oAC"><input id="oAC" type="checkbox"> Corrente de música</label></div></div>
+  <div class="col">
+   <p>O cabeçote é um eletroímã. Se a corrente muda de sentido, <span class="N">N</span> e <span class="S">S</span> trocam de lugar.</p>
+   <div class="f">B = μ₀ · N · i / L<small>Campo dentro de um solenoide. μ₀ = 4π·10⁻⁷ T·m/A, L = 1 cm</small></div>
+   <div class="read" id="oR"></div>
+   <p>No cabeçote real, um núcleo de ferro em anel reforça o campo e o faz "vazar" por uma fenda microscópica, bem onde a fita passa.</p>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="histerese" data-t="Física 2: Histerese" data-w="1.6" data-p="2" hidden>
+ <div class="head"><h2>Por que a fita lembra?</h2><span class="lei">Física 2 · Ferromagnetismo e histerese</span></div>
+ <div class="two">
+  <div class="sim"><div class="cv"><canvas id="cH" aria-label="Domínios magnéticos e curva de histerese"></canvas></div>
+   <div class="ctl"><label for="hH">Campo externo H <input id="hH" type="range" min="-1" max="1" step="0.01" value="0"></label><button class="btn" id="hG">Gravar N</button><button class="btn" id="h0">Desligar campo</button><button class="btn" id="hE">Apagar</button></div></div>
+  <div class="col">
+   <p>A fita é coberta por grãos de óxido de ferro. Cada região se comporta como um pequeno ímã: um <b>domínio magnético</b>.</p>
+   <div class="f" id="hR" style="font-size:max(18px,calc(var(--u)*2))"></div>
+   <p>Desligamos o campo e a magnetização <b>não volta a zero</b>. O que sobra é a <b>remanência</b>: é ela que guarda a música.</p>
+   <p>Para apagar, o gravador aplica um campo alternado que vai diminuindo e embaralha os domínios.</p>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="gravar" data-t="Física 3: Onda na fita" data-w="1.4" data-p="1" hidden>
+ <div class="head"><h2>A nota vira um desenho de ímãs</h2><span class="lei">Física 3 · Equação da onda</span></div>
+ <div class="two">
+  <div class="sim"><div class="cv"><canvas id="cG" aria-label="Fita passando pelo cabeçote e sendo magnetizada"></canvas></div>
+   <div class="ctl"><label for="gF">Frequência <input id="gF" type="range" min="2" max="4.17" step="0.01" value="2.64"></label><label for="gA">Volume <input id="gA" type="range" min="0" max="1" step="0.02" value="0.9"></label></div></div>
+  <div class="col">
+   <div class="f">v = λ · f<small>v é a velocidade da fita: 4,76 cm/s</small></div>
+   <div class="read" id="gR"></div>
+   <p><b>Grave</b>: ímãs compridos. <b>Agudo</b>: ímãs curtinhos.</p>
+   <p>Se λ fica do tamanho da fenda do cabeçote, as partes <span class="N">N</span> e <span class="S">S</span> se cancelam na leitura. Por isso a fita perde os sons muito agudos.</p>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="faraday" data-t="Física 4: Faraday e Lenz" data-w="1.6" data-p="2" hidden>
+ <div class="head"><h2>Ímã em movimento gera tensão</h2><span class="lei">Física 4 · Indução: Faraday e Lenz</span></div>
+ <div class="two">
+  <div class="sim"><div class="cv"><canvas id="cF" style="touch-action:none;cursor:grab" aria-label="Arraste o ímã pela bobina para gerar tensão"></canvas></div>
+   <div class="ctl"><button class="btn" id="fA">Mover sozinho</button><label for="fV">Rapidez <input id="fV" type="range" min="0.4" max="3" step="0.1" value="1.2"></label><label for="fN">Espiras <input id="fN" type="range" min="50" max="500" step="10" value="200"></label></div></div>
+  <div class="col">
+   <p><b>Arrastem o ímã.</b> Parado, ele não gera nada, mesmo dentro da bobina.</p>
+   <div class="f">ε = −N · ΔΦ / Δt<small>Φ é o fluxo magnético e N é o número de espiras</small></div>
+   <div class="read" id="fR"></div>
+   <p>O sinal de menos é a <b>Lei de Lenz</b>: a corrente induzida se opõe à variação do fluxo.</p>
+   <p>Na fita, os pequenos ímãs passam pelo cabeçote e a bobina devolve uma cópia elétrica do som.</p>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="mcu" data-t="Física 5: Movimento circular" data-w="1" data-p="1" hidden>
+ <div class="head"><h2>Por que um carretel gira mais rápido?</h2><span class="lei">Física 5 · Movimento circular</span></div>
+ <div class="two">
+  <div class="sim"><div class="cv"><canvas id="cM" aria-label="Dois carretéis girando com velocidades angulares diferentes"></canvas></div>
+   <div class="ctl"><label for="mT">Minuto da fita <input id="mT" type="range" min="0" max="30" step="0.1" value="5"></label></div></div>
+  <div class="col">
+   <div class="f">v = ω · r<small>v é igual nos dois carretéis: 4,76 cm/s</small></div>
+   <div class="read" id="mR"></div>
+   <p>O <b>capstan</b> puxa a fita com velocidade linear constante. O carretel mais vazio tem raio menor e precisa de ω maior.</p>
+   <p>Valores aproximados para uma fita C60.</p>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="som" data-t="Laboratório de som" data-w="1.2" data-p="2" hidden>
+ <div class="head"><h2>Laboratório: estraguem o som</h2><span class="lei">Experimento ao vivo · usem caixa de som</span></div>
+ <div class="two">
+  <div class="sim"><div class="cv"><canvas id="cS" aria-label="Forma de onda do som"></canvas></div>
+   <div class="ctl"><button class="btn" id="sP">Tocar</button><label for="sV">Velocidade <input id="sV" type="range" min="0.5" max="2" step="0.05" value="1"></label></div>
+   <div class="ctl"><label class="ck" for="sH"><input type="checkbox" id="sH"> Chiado</label><label class="ck" for="sW"><input type="checkbox" id="sW"> Motor irregular</label><label class="ck" for="sL"><input type="checkbox" id="sL"> Cabeçote sujo</label></div></div>
+  <div class="col">
+   <div class="f">f = v / λ<small>λ já está gravado na fita. Se v muda, a nota muda.</small></div>
+   <div class="read" id="sR"></div>
+   <p><b>Chiado:</b> os grãos magnéticos nunca ficam perfeitamente organizados.</p>
+   <p><b>Motor irregular:</b> v oscila, então a nota treme.</p>
+   <p><b>Cabeçote sujo:</b> a fita se afasta e os agudos somem.</p>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="conta" data-t="Conta resolvida" data-w="1" data-p="1" hidden>
+ <div class="head"><h2>Valendo: as contas da fita</h2><button class="btn" id="cNext">Mostrar próximo passo</button></div>
+ <div class="two eq">
+  <div class="col" style="justify-content:flex-start"><h3>1. Qual o comprimento, na fita, de uma onda de 1 000 Hz?</h3><div class="steps"><div>v = 4,76 cm/s = 0,0476 m/s</div><div data-st>v = λ·f, logo λ = v / f</div><div data-st>λ = 0,0476 / 1 000</div><div data-st class="res">λ = 4,76·10⁻⁵ m = 47,6 μm</div></div></div>
+  <div class="col" style="justify-content:flex-start"><h3>2. Quantos metros de fita há em um lado de 30 minutos?</h3><div class="steps"><div>Δt = 30 · 60 = 1 800 s</div><div data-st>Δs = v · Δt</div><div data-st>Δs = 0,0476 · 1 800</div><div data-st class="res">Δs ≈ 85,7 m de fita</div></div></div>
+ </div>
+</section>
+
+<section class="s" id="lados" data-t="Vantagens e desvantagens" data-w="1" data-p="2" hidden>
+ <div class="head"><h2>Os dois lados da fita</h2></div>
+ <div class="two eq">
+  <div class="ladoA"><h3>Lado A: vantagens</h3><ul class="big"><li><b>Grava em casa</b>Qualquer pessoa podia gravar, apagar e regravar.</li><li><b>Cabe no bolso</b>Tornou a música portátil, no carro e no Walkman.</li><li><b>Aguenta tranco</b>Não pula como o disco de vinil.</li><li><b>Guarda sem energia</b>A remanência mantém o som sem bateria.</li></ul></div>
+  <div class="ladoB"><h3>Lado B: desvantagens</h3><ul class="big"><li><b>Chiado e agudos fracos</b>Limites dos grãos, da velocidade e da fenda.</li><li><b>Acesso sequencial</b>Para achar uma música, é preciso rebobinar.</li><li><b>Desgaste</b>A fita roça no cabeçote, estica e pode enroscar.</li><li><b>Ímãs e calor</b>Um campo externo forte desorganiza os domínios.</li></ul></div>
+ </div>
+</section>
+
+<section class="s" id="futuro" data-t="O futuro" data-w="1.2" data-p="1" hidden>
+ <div class="head"><h2>A fita não morreu: foi para os data centers</h2><span class="lei">Fitas LTO</span></div>
+ <div class="two eq">
+  <div class="col"><h3>Capacidade por cartucho, sem compressão</h3>
+   <div class="bars"><span>LTO-9</span><div><i style="width:3.6%"></i>18 TB</div><span>LTO-10</span><div><i style="width:8%"></i>40 TB</div><span>LTO-11</span><div class="meta"><i style="width:14%"></i>70 TB</div><span>LTO-12</span><div class="meta"><i style="width:24%"></i>120 TB</div><span>LTO-14</span><div class="meta"><i style="width:73%"></i>365 TB</div></div>
+   <p class="lei">Barra cheia: já existe. Tracejada: meta da indústria, sem data anunciada.</p></div>
+  <div class="col"><ul class="big"><li><b>Arquivo do planeta</b>Empresas guardam cópias de segurança em fita: é barata, não gasta energia parada e, fora do leitor, fica longe de hackers.</li><li><b>Física nova na leitura</b>Os cabeçotes modernos não usam bobina. Usam magnetorresistência: a resistência elétrica muda com o campo.</li><li><b>Volta da cassete</b>No Reino Unido foram 164 mil cassetes vendidas em 2025, 53% a mais que em 2024. Ainda é um nicho.</li><li><b>Nossa previsão</b>Como música, item de colecionador. Como memória, cada vez mais importante.</li></ul></div>
+ </div>
+</section>
+
+<section class="s" id="quiz" data-t="Quiz com a turma" data-w="1.6" data-p="2" hidden>
+ <div class="head"><h2>Quiz: equipe N contra equipe S</h2><span class="lei" id="qN"></span></div>
+ <div class="col" style="flex:1"><p class="q" id="qQ"></p><div class="op" id="qO"></div><p id="qE" style="min-height:3em"></p></div>
+ <div class="team"><button class="btn" id="tN">Ponto para N</button><output id="oNn" class="N">0</output><button class="btn" id="tS">Ponto para S</button><output id="oSs" class="S">0</output><span class="gap"></span><button class="btn" id="qZ">Recomeçar</button><button class="btn" id="qX">Próxima pergunta</button></div>
+</section>
+
+<section class="s" id="fim" data-t="Conclusão e fontes" data-w="0.7" data-p="1" hidden>
+ <div class="two" style="align-items:center">
+  <div class="col"><h2 style="font-size:max(34px,calc(var(--u)*5.4))">Gravar é Oersted. Lembrar é histerese. Ouvir é Faraday.</h2><p style="font-size:1.25em;max-width:40ch">A fita cassete é um laboratório de eletromagnetismo que cabia no bolso. O princípio dela ainda guarda os dados do mundo.</p><p style="font-size:1.25em;font-weight:750">Obrigado! Perguntas?</p></div>
+  <div class="col lei"><h3>Fontes</h3>
+   <p><a href="https://en.wikipedia.org/wiki/Cassette_tape">Wikipedia: Cassette tape</a> (história e dimensões)</p>
+   <p><a href="https://www.theregister.com/2013/08/30/50_years_of_the_compact_cassette/">The Register</a> (50 anos da cassete)</p>
+   <p><a href="https://en.wikipedia.org/wiki/Lou_Ottens">Wikipedia: Lou Ottens</a></p>
+   <p><a href="https://en.wikipedia.org/wiki/Tape_head">Wikipedia: Tape head</a> (cabeçote)</p>
+   <p><a href="https://officialcharts.com/chart-news/best-selling-cassettes-singles-albums-2025/">Official Charts</a> (vendas de 2025)</p>
+   <p><a href="https://www.blocksandfiles.com/tape/2025/11/13/lto-10-bumped-to-40-tb-as-future-tape-capacities-get-cut/1711787">Blocks and Files</a> (LTO-10 e metas)</p>
+   <p>As simulações são modelos simplificados para estudo.</p></div>
+ </div>
+</section>
+
+<aside class="pan" id="panI" hidden aria-label="Índice"><button class="btn x" data-close>Fechar</button><h3>Índice</h3><ol id="idx"></ol></aside>
+<aside class="pan" id="panR" hidden aria-label="Roteiro de fala"><button class="btn x" data-close>Fechar</button><h3 id="rQ"></h3><p class="fala" id="rT"></p><hr style="width:100%;border:0;border-top:2px solid var(--line)"><label for="totalMin">Duração total: <input id="totalMin" type="number" min="3" max="60" value="12"> minutos</label><button class="btn" id="tReset">Zerar cronômetro</button><p style="font-size:14px">Teclas: ← → trocam de slide, R roteiro, I índice, T cronômetro, F tela cheia. Dica: abram o roteiro no celular, porque no projetor a turma também vê.</p></aside>
+</main>
+
+<nav class="deck" aria-label="Controles da apresentação">
+ <button id="bV" aria-label="Slide anterior">◀◀</button><button id="bA" class="play" aria-label="Próximo slide">▶<span class="wide">&nbsp;Avançar</span></button>
+ <span class="cnt" id="cnt">01/15</span>
+ <svg viewBox="0 0 86 40" aria-hidden="true"><rect width="86" height="40" rx="5" fill="#2A3456"/><circle id="r1" cx="23" cy="20" fill="#8B5A42"/><circle id="r2" cx="63" cy="20" fill="#8B5A42"/><circle cx="23" cy="20" r="5" fill="#fff"/><circle cx="63" cy="20" r="5" fill="#fff"/></svg>
+ <span class="gap"></span>
+ <button id="tempo" aria-label="Iniciar ou pausar cronômetro">00:00</button>
+ <button id="bI" aria-label="Índice">☰<span class="wide">&nbsp;Índice</span></button><button id="bR" aria-label="Roteiro de fala">✎<span class="wide">&nbsp;Roteiro</span></button><button id="bF" class="wide" aria-label="Tela cheia">⛶</button>
+</nav>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id), C={ink:'#141B33',n:'#CF1F3A',s:'#1F5FD0',y:'#FFC531',ox:'#5B3424',line:'#B9C4D8',soft:'#465070',paper:'#E6ECF4'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load=(k,d)=>{try{return localStorage.getItem('k7-'+k)??d}catch(e){return d}}, save=(k,v)=>{try{localStorage.setItem('k7-'+k,v)}catch(e){}};
+const nf=(x,d=1)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const hub=(x,y,r=30)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><g class="spin"><circle cx="${x}" cy="${y}" r="${r*.78}" fill="#8793B3"/>${[0,60,120,180,240,300].map(a=>`<rect x="${x-3.5}" y="${y-r*.78}" width="7" height="10" fill="#141B33" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g>`;
+$('hubs').innerHTML=hub(145,146)+hub(357,146); $('hubs2').innerHTML=hub(174,140)+hub(386,140);
+
+/* roteiro */
+const ROT={
+capa:'Bom dia! Nosso trabalho é sobre a fita cassete. Hoje a música cabe no celular, mas durante décadas ela ficou guardada em uma tira de plástico coberta de ímãs microscópicos. Vamos mostrar a Física que faz isso funcionar.',
+anatomia:'Clique em Cabeçote, Fita e Capstan.\n\nA fita sai de um carretel, passa pelo cabeçote e vai para o outro. O cabeçote é a peça principal: ele grava e lê. O capstan mantém a velocidade constante, o que vai ser importante depois.',
+historia:'Clique em 1898, 1963, 1979 e 2025.\n\nA ideia de gravar com magnetismo é de 1898. A cassete foi criada pela equipe de Lou Ottens, na Philips, em 1963. O Walkman, de 1979, levou a música para a rua. Depois veio o CD, e hoje a cassete voltou como item de coleção.',
+caminho:'Este é o mapa da apresentação. Na linha de cima, o som vira corrente, a corrente vira campo e o campo fica na fita. Na linha de baixo, tudo volta. Gravar usa Oersted. Ouvir usa Faraday.',
+oersted:'Aumente a corrente e mostre a bússola mudando. Inverta o sinal e mostre N e S trocando. Depois marque "Corrente de música".\n\nOersted descobriu em 1820 que corrente elétrica desvia uma bússola. O cabeçote é um solenoide com núcleo. Como a música é uma corrente que muda de sentido, o campo também muda o tempo todo.',
+histerese:'Clique em Gravar N. Depois em Desligar campo: os domínios continuam vermelhos! Por fim, clique em Apagar.\n\nO óxido de ferro é ferromagnético. Quando desligamos o campo, a magnetização não volta a zero. Isso é a remanência. Essa memória aparece no gráfico: a ida e a volta são caminhos diferentes, e isso se chama histerese.',
+gravar:'Coloque uma frequência baixa e depois uma alta. Compare com o fio de cabelo do desenho.\n\nComo v é constante, quanto maior a frequência, menor o comprimento de onda na fita. No lá de 440 hertz, a onda mede cerca de 108 micrômetros.',
+faraday:'Arraste o ímã devagar, depois rápido, depois pare dentro da bobina. Chame alguém da turma para tentar!\n\nO que gera tensão é a variação do fluxo no tempo. Ímã parado, tensão zero. É por isso que a fita precisa se mover para tocar.',
+mcu:'Arraste o minuto do começo ao fim.\n\nA velocidade linear da fita é a mesma nos dois carretéis. Como v é igual a ômega vezes r, o carretel de raio menor gira mais rápido.',
+som:'Toque a melodia, mude a velocidade e ligue os defeitos um por um. Pergunte à turma: por que a nota ficou mais aguda?\n\nResposta: o comprimento de onda já está gravado. Se v aumenta, f aumenta.',
+conta:'Dê alguns segundos para a turma pensar antes de cada passo.\n\nDestaque os resultados: a onda de mil hertz mede menos que a espessura de um fio de cabelo, e um lado de 30 minutos tem quase 86 metros de fita.',
+lados:'Escolha duas vantagens e duas desvantagens e explique a Física de cada uma. Exemplo: guarda sem energia por causa da remanência, e ímãs estragam porque reorganizam os domínios.',
+futuro:'A grande surpresa: a fita magnética continua evoluindo. Um cartucho LTO-10 guarda 40 terabytes. A meta para o LTO-14 é 365 terabytes. Já a fita de música voltou como item de coleção.',
+quiz:'Divida a sala em equipe N e equipe S. Leia a pergunta, deixe responderem e dê o ponto para quem acertar.',
+fim:'Para lembrar: gravar é Oersted, lembrar é histerese, ouvir é Faraday. Obrigado! Alguma pergunta?'};
+
+/* navegação */
+const S=[...document.querySelectorAll('.s')]; let cur=0; const enter={},leave={};
+const nome=p=>(p==1?$('nome1').value:$('nome2').value).trim()||('Pessoa '+p);
+function go(i,h=true){i=Math.max(0,Math.min(S.length-1,i));if(i!==cur)leave[S[cur].id]?.();cur=i;S.forEach((s,k)=>s.hidden=k!==i);S[i].scrollTop=0;
+ $('cnt').textContent=String(i+1).padStart(2,'0')+'/'+S.length;const p=i/(S.length-1);$('r1').setAttribute('r',Math.sqrt(49+(1-p)*275));$('r2').setAttribute('r',Math.sqrt(49+p*275));
+ $('rQ').textContent='Quem fala: '+nome(S[i].dataset.p);$('rT').textContent=ROT[S[i].id];
+ [...$('idx').children].forEach((l,k)=>k===i?l.firstChild.setAttribute('aria-current','true'):l.firstChild.removeAttribute('aria-current'));
+ if(h)try{history.replaceState(null,'','#'+S[i].id)}catch(e){} enter[S[i].id]?.();tick()}
+S.forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=(i+1)+'. '+s.dataset.t;b.onclick=()=>{go(i);pan()};li.append(b);$('idx').append(li)});
+function pan(id){['panI','panR'].forEach(p=>$(p).hidden=p!==id||!$(p).hidden)}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>pan());
+$('bA').onclick=()=>go(cur+1);$('bV').onclick=()=>go(cur-1);$('bI').onclick=()=>pan('panI');$('bR').onclick=()=>pan('panR');
+const full=()=>{try{const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();r?.catch?.(()=>{})}catch(e){}};$('bF').onclick=full;
+addEventListener('keydown',e=>{const t=e.target.tagName,k=e.key;if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(k==='PageDown')return e.preventDefault(),go(cur+1);if(k==='PageUp')return e.preventDefault(),go(cur-1);if(k==='Escape')return pan();
+ if(t==='INPUT')return;if(k==='ArrowRight')go(cur+1);else if(k==='ArrowLeft')go(cur-1);else if(k===' '&&t!=='BUTTON'){e.preventDefault();go(cur+1)}
+ else if(k==='Home')go(0);else if(k==='End')go(99);else({r:()=>pan('panR'),i:()=>pan('panI'),t:tog,f:full})[k.toLowerCase()]?.()});
+document.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('pointerup',()=>r.blur()));
+document.querySelectorAll('input[type=checkbox]').forEach(r=>r.addEventListener('change',()=>r.blur()));
+let tx=null,ty;$('main').addEventListener('touchstart',e=>{tx=e.target.closest('canvas,input,button,aside,.scroll')?null:e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('main').addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(d)>60&&Math.abs(d)>2*Math.abs(dy))go(cur+(d<0?1:-1));tx=null},{passive:true});
+['nome1','nome2','turma'].forEach(k=>{$(k).value=load(k,'');$(k).oninput=()=>{save(k,$(k).value);$('rQ').textContent='Quem fala: '+nome(S[cur].dataset.p)}});
+
+/* cronômetro com ritmo */
+let el=0,run=false,last=0;const W=S.map(s=>+s.dataset.w),WT=W.reduce((a,b)=>a+b);
+$('totalMin').value=load('min','12');$('totalMin').oninput=()=>{save('min',$('totalMin').value);tick()};
+function tog(){run=!run;last=performance.now();tick()}
+function tick(){if(run){const n=performance.now();el+=(n-last)/1000;last=n}
+ const T=(Math.max(1,+$('totalMin').value||12))*60,end=W.slice(0,cur+1).reduce((a,b)=>a+b)/WT*T,st=end-W[cur]/WT*T;
+ const mm=String(Math.floor(el/60)).padStart(2,'0')+':'+String(Math.floor(el%60)).padStart(2,'0');
+ let m='',p='';if(run){if(el>end+5){m=' · acelere';p='late'}else if(el<st-15)m=' · calma';else m=' · no ritmo'}else m=el?' · pausado':'';
+ $('tempo').textContent=mm+(innerWidth>900?(m||' · iniciar'):'');$('tempo').dataset.p=p}
+$('tempo').onclick=tog;$('tReset').onclick=()=>{el=0;run=false;tick()};setInterval(tick,500);
+
+/* peças */
+const P=[['Cabeçote',[280,340,50,56],'Um eletroímã com uma fenda microscópica. Na gravação, transforma corrente em campo magnético. Na leitura, transforma campo em tensão.'],
+['Fita',[130,302,64,16],'Plástico fino coberto com óxido de ferro. Tem 3,81 mm de largura e quatro trilhas: duas de cada lado, para o som estéreo.'],
+['Capstan e rolete',[402,312,34,46],'O capstan é um eixo que gira com velocidade constante. O rolete de borracha aperta a fita contra ele. Juntos, puxam a fita a 4,76 cm/s.'],
+['Carretéis',[280,140,214,108],'Guardam a fita. Enquanto um esvazia, o outro enche, e por isso giram com velocidades angulares diferentes.'],
+['Feltro',[280,291,42,16],'Uma almofada presa a uma mola que encosta a fita no cabeçote. Qualquer afastamento faz perder os sons agudos.'],
+['Lingueta',[64,11,30,16],'Quebrando essa peça, o gravador não consegue apagar a fita. Um pedaço de fita adesiva libera de novo.']];
+function part(i){const p=P[i];['cx','cy','rx','ry'].forEach((a,k)=>$('hl').setAttribute(a,p[1][k]));$('partTxt').innerHTML='<h3>'+p[0]+'</h3><p>'+p[2]+'</p>';[...$('parts').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>part(i);$('parts').append(b)});part(0);
+
+/* linha do tempo */
+const L=[['1898','Telegrafone','Som em um fio de aço','Valdemar Poulsen, na Dinamarca, inventa o telegrafone: a primeira gravação magnética de som, feita em um fio de aço.'],
+['1928','Fita de papel','Nasce a fita magnética','O engenheiro Fritz Pfleumer cola pó de ferro em tiras de papel, na Alemanha. É a avó da cassete.'],
+['1935','Magnetofone','O gravador de rolo','A empresa alemã AEG apresenta o Magnetophon, com fita de plástico em grandes rolos abertos.'],
+['1963','Cassete','A Philips lança a fita cassete','Lou Ottens e sua equipe criam uma fita pequena, protegida por uma caixinha. Ela é apresentada em Berlim em agosto.'],
+['1979','Walkman','Música andando na rua','A Sony lança o Walkman no Japão. Pela primeira vez, muita gente escuta a própria música em qualquer lugar.'],
+['1982','CD','O rival digital','O CD troca o ímã pelo laser: sem chiado, sem rebobinar. Aos poucos, a cassete perde espaço.'],
+['2025','O retorno','De volta à coleção','164 mil cassetes vendidas no Reino Unido. Ao mesmo tempo, a indústria anuncia fitas de dados com 40 TB.']];
+function tl(i){const t=L[i];$('ano').textContent=t[0];$('tlh').textContent=t[2];$('tlp').textContent=t[3];[...$('tl').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+L.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML='<b>'+t[0]+'</b><span>'+t[1]+'</span>';b.onclick=()=>tl(i);$('tl').append(b)});tl(3);
+
+/* canvas */
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.max(1,r.width),h=Math.max(1,r.height);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function txt(x,s,a,b,sz=14,col=C.ink,al='center',wt=700){x.font=`${wt} ${sz}px Archivo,Arial`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,a,b)}
+function arrow(x,a,b,ang,s,col){x.save();x.translate(a,b);x.rotate(ang);x.fillStyle=col;x.beginPath();x.moveTo(s,0);x.lineTo(-s*.7,-s*.7);x.lineTo(-s*.7,s*.7);x.fill();x.restore()}
+const draw={};
+
+/* Oersted */
+let oT=0;
+draw.oersted=dt=>{const[x,w,h]=fit($('cO'));if($('oAC').checked)oT+=dt;const N=+$('oN').value,I=$('oAC').checked?10*Math.sin(oT*2.2)*(.65+.35*Math.sin(oT*.9)):+$('oI').value;
+ const B=4e-7*Math.PI*N*I/1e3/.01,k=Math.min(1,Math.abs(B)/6.3e-4),cx=w*.42,cy=h*.5,a=Math.min(w*.19,150),r=Math.min(h*.11,42),dir=Math.sign(I);
+ const nl=k>0?Math.ceil(k*5):0;draw._p=(draw._p||0)+(calm?0:dt*(.1+k*.25)*dir);
+ for(let j=0;j<nl;j++)for(const sd of[-1,1]){const rx=a*1.12+j*w*.035,ry=(h*.46-6)*(.36+.64*(j+1)/5)/2+6;x.strokeStyle=C.soft;x.globalAlpha=.35+.5*k;x.lineWidth=1.8;x.beginPath();x.ellipse(cx,cy+sd*ry,rx,ry,0,0,7);x.stroke();
+  for(let q=0;q<3;q++){const t=((draw._p+q/3)%1+1)%1*Math.PI*2,th=sd<0?Math.PI/2-t:-Math.PI/2+t;const px=cx+rx*Math.cos(th),py=cy+sd*ry+ry*Math.sin(th),s=sd<0?-1:1;arrow(x,px,py,Math.atan2(s*ry*Math.cos(th),-s*rx*Math.sin(th))+(dir<0?Math.PI:0),7,C.ink)}x.globalAlpha=1}
+ x.fillStyle=k&&dir?(dir>0?C.s:C.n):'#8793B3';x.fillRect(cx-a*1.12,cy-r*.62,a*1.12,r*1.24);x.fillStyle=k&&dir?(dir>0?C.n:C.s):'#8793B3';x.fillRect(cx,cy-r*.62,a*1.12,r*1.24);
+ if(k>.01){txt(x,dir>0?'S':'N',cx-a*1.02,cy,18,'#fff');txt(x,dir>0?'N':'S',cx+a*1.02,cy,18,'#fff')}
+ const tn=Math.round(6+N/50);x.strokeStyle='#B5651D';x.lineWidth=4;for(let j=0;j<tn;j++){const px=cx-a*.82+j*(a*1.64)/(tn-1);x.beginPath();x.ellipse(px,cy,5,r,0,-Math.PI/2,Math.PI/2);x.stroke();x.beginPath();x.ellipse(px,cy,5,r,0,Math.PI/2,Math.PI*1.5);x.globalAlpha=.45;x.stroke();x.globalAlpha=1}
+ const bx=w*.87,by=cy,R=Math.min(w*.085,46),ang=Math.atan2(-25e-6,B*.12);x.fillStyle='#fff';x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.arc(bx,by,R,0,7);x.fill();x.stroke();
+ x.save();x.translate(bx,by);x.rotate(ang);x.fillStyle=C.n;x.beginPath();x.moveTo(R*.85,0);x.lineTo(0,-6);x.lineTo(0,6);x.fill();x.fillStyle=C.s;x.beginPath();x.moveTo(-R*.85,0);x.lineTo(0,-6);x.lineTo(0,6);x.fill();x.restore();txt(x,'bússola',bx,by+R+16,14);
+ $('oR').innerHTML='i = '+nf(I)+' mA · N = '+N+'<br>B = '+nf(B*1e6,0)+' μT'};
+
+/* Histerese: modelo de Preisach */
+const rnd=(s=>()=>((s=Math.imul(s^s>>>15,s|1))^(s+=Math.imul(s^s>>>7,s|61)),((s^s>>>14)>>>0)/4294967296))(7);
+const ga=()=>rnd()+rnd()+rnd()-1.5;
+const DX=10,DY=10,D=Array.from({length:DX*DY},()=>{const hc=Math.max(.12,.42+ga()*.2),o=ga()*.22;return{u:Math.min(.97,o+hc),d:Math.max(-.97,o-hc),s:rnd()>.5?1:-1,t:ga()*.35,a:null}});
+D.slice(0).sort(()=>0).forEach((d,i)=>d.s=i%2?1:-1);
+let H=0,tgt=0,trail=[],erase=null;
+const Mof=()=>.78*D.reduce((a,d)=>a+d.s,0)/D.length+.22*H;
+function stepH(nh){const st=Math.max(1,Math.ceil(Math.abs(nh-H)/.02)),h0=H;for(let i=1;i<=st;i++){H=h0+(nh-h0)*i/st;D.forEach(d=>{if(H>d.u)d.s=1;else if(H<d.d)d.s=-1});trail.push([H,Mof()])}if(trail.length>420)trail=trail.slice(-420)}
+const outer=(()=>{const st=D.map(d=>({...d})),o=[];for(let i=0;i<=200;i++){const h=i<=100?1-i*.02:-1+(i-100)*.02;st.forEach(d=>{if(h>d.u)d.s=1;else if(h<d.d)d.s=-1});o.push([h,.78*st.reduce((a,d)=>a+d.s,0)/st.length+.22*h])}return o})();
+$('hH').oninput=()=>{erase=null;tgt=+$('hH').value};$('hG').onclick=()=>{erase=null;tgt=1};$('h0').onclick=()=>{erase=null;tgt=0};$('hE').onclick=()=>{erase={t:0}};
+draw.histerese=dt=>{const[x,w,h]=fit($('cH'));
+ if(erase){erase.t+=dt;const A=Math.max(0,1-erase.t/4);tgt=A*Math.sin(erase.t*14);stepH(tgt);if(A<=0){erase=null;tgt=0;stepH(0)}}else if(Math.abs(tgt-H)>.001)stepH(H+Math.sign(tgt-H)*Math.min(Math.abs(tgt-H),dt*1.6));
+ if(document.activeElement!==$('hH')||erase)$('hH').value=tgt;
+ const cs=Math.min((w*.5-26)/DX,(h-54)/DY),ox=16,oy=34+(h-44-cs*DY)/2;txt(x,'Domínios na fita',ox,18,15,C.ink,'left');
+ D.forEach((d,i)=>{const px=ox+(i%DX)*cs,py=oy+(i/DX|0)*cs,g=(d.s>0?0:Math.PI)+d.t;d.a=d.a===null||calm?g:d.a+(g-d.a)*Math.min(1,dt*9);x.fillStyle=d.s>0?C.n:C.s;x.globalAlpha=.9;x.fillRect(px+1,py+1,cs-2,cs-2);x.globalAlpha=1;x.save();x.translate(px+cs/2,py+cs/2);x.rotate(d.a);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(-cs*.28,0);x.lineTo(cs*.1,0);x.stroke();x.restore();arrow(x,px+cs/2+Math.cos(d.a)*cs*.15,py+cs/2+Math.sin(d.a)*cs*.15,d.a,cs*.17,'#fff')});
+ const gx=w*.53,gw=w*.47-18,gy=34,gh=h-52,X=v=>gx+gw/2+v*gw*.46,Y=v=>gy+gh/2-v*gh*.45;txt(x,'Histerese',gx,18,15,C.ink,'left');
+ x.strokeStyle=C.line;x.lineWidth=1.5;x.beginPath();x.moveTo(gx,Y(0));x.lineTo(gx+gw,Y(0));x.moveTo(X(0),gy);x.lineTo(X(0),gy+gh);x.stroke();txt(x,'H',gx+gw-6,Y(0)+13,14);txt(x,'M',X(0)+13,gy+8,14);
+ const path=(a,c,l)=>{x.strokeStyle=c;x.lineWidth=l;x.beginPath();a.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke()};path(outer,C.line,3);path(trail,C.ink,2.5);const M=Mof();x.fillStyle=C.y;x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();x.arc(X(H),Y(M),8,0,7);x.fill();x.stroke();
+ const mp=Math.round(M*100);$('hR').innerHTML='H = '+nf(H,2)+'<br>M = '+mp+'%<small>'+(erase?'Apagando: campo alternado diminuindo.':Math.abs(H)>.02?'Campo ligado: ele organiza os domínios.':Math.abs(mp)>15?'Campo desligado, e a fita continua magnetizada!':'Fita desmagnetizada: sem gravação.')+'</small>'};
+
+/* Gravação */
+let buf=[],ph=0,acc=0;
+const gf=()=>10**+$('gF').value;
+draw.gravar=dt=>{const[x,w,h]=fit($('cG'));const hx=w*.16,n=Math.max(10,Math.floor(w-hx)),um=400/n,f=gf(),A=+$('gA').value,lam=47600/f;
+ const push=()=>{ph+=2*Math.PI*um/lam;buf.unshift(A*Math.sin(ph))};while(buf.length<n)push();acc+=calm?0:dt*60;while(acc>=1){push();acc--}buf.length=n;
+ const ty=h*.4,th=h*.2;x.fillStyle=C.ox;x.fillRect(0,ty,w,th);
+ for(let i=0;i<n;i++){const v=buf[i];x.fillStyle=v>0?C.n:C.s;x.globalAlpha=Math.min(1,Math.abs(v)*1.1);x.fillRect(hx+i,ty,1.5,th)}x.globalAlpha=1;
+ const hw=Math.min(62,w*.12),ht=h*.25;x.fillStyle='#8793B3';x.fillRect(hx-hw/2,ty-ht,hw,ht);x.fillStyle='#fff';x.fillRect(hx-2,ty-ht*.45,4,ht*.45);x.strokeStyle='#B5651D';x.lineWidth=4;for(let j=0;j<4;j++){x.beginPath();x.moveTo(hx-hw/2-4,ty-ht*.9+j*8);x.lineTo(hx+hw/2+4,ty-ht*.9+j*8);x.stroke()}
+ txt(x,'cabeçote',hx,ty-ht-12,14);txt(x,'a fita anda →',w-14,ty-18,15,C.ink,'right');
+ const wy=h*.74;x.strokeStyle=C.line;x.lineWidth=1.5;x.beginPath();x.moveTo(hx,wy);x.lineTo(w,wy);x.stroke();x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();for(let i=0;i<n;i++){const Yv=wy-buf[i]*h*.09;i?x.lineTo(hx+i,Yv):x.moveTo(hx+i,Yv)}x.stroke();
+ const bl=70/um,yb=h-20;x.fillStyle=C.y;x.fillRect(hx,yb-9,bl,18);txt(x,'fio de cabelo: cerca de 70 μm',hx+bl+10,yb,14,C.ink,'left',600);
+ $('gR').innerHTML='f = '+nf(f,0)+' Hz<br>λ = '+nf(lam,1)+' μm'};
+
+/* Faraday */
+let mx=-.75,pmx=-.75,emf=0,auto=true,ft=0,dragF=false,off=0,hist=[];
+const phi=d=>1/Math.pow(1+(d/.28)**2,1.5);
+const cF=$('cF');const px2=e=>{const r=cF.getBoundingClientRect();return((e.clientX-r.left)/r.width-.5)*2};
+cF.onpointerdown=e=>{auto=false;syncA();dragF=true;const p=px2(e);off=Math.abs(p-mx)<.3?mx-p:0;try{cF.setPointerCapture(e.pointerId)}catch(_){}};cF.onpointermove=e=>{if(dragF)mx=Math.max(-.82,Math.min(.82,px2(e)+off))};cF.onpointerup=cF.onpointercancel=()=>dragF=false;
+const syncA=()=>{$('fA').textContent=auto?'Parar o ímã':'Mover sozinho';$('fA').classList.toggle('on',auto)};$('fA').onclick=()=>{auto=!auto;if(auto)ft=Math.asin(Math.max(-1,Math.min(1,mx/.82)));syncA()};syncA();
+draw.faraday=dt=>{const[x,w,h]=fit(cF);if(auto&&dt){ft+=dt*+$('fV').value;mx=.82*Math.sin(ft)}const N=+$('fN').value;
+ if(dt>0){const e=-N*5e-6*(phi(mx)-phi(pmx))/dt*1e3;emf+=(e-emf)*.35;pmx=mx;hist.push(emf);if(hist.length>260)hist.shift()}
+ const cy=h*.3,cx=w/2,r=Math.min(h*.2,74),cw=Math.min(w*.16,120),tn=Math.round(4+N/60),mw=Math.min(w*.26,190),mh=r*.72,X=cx+mx*w/2;
+ x.strokeStyle='#B5651D';x.lineWidth=4;x.globalAlpha=.5;for(let j=0;j<tn;j++){const p=cx-cw/2+j*cw/(tn-1);x.beginPath();x.ellipse(p,cy,9,r,0,Math.PI/2,Math.PI*1.5);x.stroke()}x.globalAlpha=1;
+ x.fillStyle=C.s;x.fillRect(X-mw/2,cy-mh/2,mw/2,mh);x.fillStyle=C.n;x.fillRect(X,cy-mh/2,mw/2,mh);txt(x,'S',X-mw*.3,cy,24,'#fff');txt(x,'N',X+mw*.3,cy,24,'#fff');
+ x.strokeStyle='#B5651D';x.lineWidth=4;for(let j=0;j<tn;j++){const p=cx-cw/2+j*cw/(tn-1);x.beginPath();x.ellipse(p,cy,9,r,0,-Math.PI/2,Math.PI/2);x.stroke()}
+ const gR=Math.min(w*.13,h*.19),gx=w*.17,gy=h*.88;x.fillStyle=C.paper;x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.arc(gx,gy,gR,Math.PI,0);x.closePath();x.fill();x.stroke();const an=Math.max(-1.25,Math.min(1.25,emf/6*1.25));x.strokeStyle=C.n;x.lineWidth=4;x.beginPath();x.moveTo(gx,gy);x.lineTo(gx+Math.sin(an)*gR*.85,gy-Math.cos(an)*gR*.85);x.stroke();txt(x,'−',gx-gR*.72,gy-12,18);txt(x,'+',gx+gR*.72,gy-12,18);txt(x,'voltímetro',gx,gy+14,14);
+ const g0=w*.36,gw=w*.6,g1=h*.78,gh=h*.17;x.strokeStyle=C.line;x.lineWidth=1.5;x.beginPath();x.moveTo(g0,g1);x.lineTo(g0+gw,g1);x.stroke();txt(x,'tensão no tempo',g0,g1-gh-8,14,C.ink,'left');x.strokeStyle=C.ink;x.lineWidth=2.5;x.beginPath();hist.forEach((v,i)=>{const a=g0+i*gw/260,b=g1-Math.max(-1,Math.min(1,v/8))*gh;i?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();
+ $('fR').textContent='ε = '+nf(Math.abs(emf)<.05?0:emf,1)+' mV'};
+
+/* MCU */
+let a1=0,a2=0;
+draw.mcu=dt=>{const[x,w,h]=fit($('cM'));const p=+$('mT').value/30,A=.0242**2-.011**2,R1=Math.sqrt(.011**2+A*(1-p)),R2=Math.sqrt(.011**2+A*p),w1=.0476/R1,w2=.0476/R2;if(!calm){a1+=w1*dt;a2+=w2*dt}
+ const k=Math.min(w*.2,h*.37)/.0242,cy=h*.46,x1=w*.27,x2=w*.73;const by=h*.93;
+ x.strokeStyle=C.ox;x.lineWidth=4;x.beginPath();x.moveTo(x1-R1*k,cy);x.lineTo(w*.06,by);x.lineTo(w*.94,by);x.lineTo(x2+R2*k,cy);x.stroke();
+ [[x1,R1,a1,w1],[x2,R2,a2,w2]].forEach(([X,R,a,o])=>{x.fillStyle=C.ox;x.beginPath();x.arc(X,cy,R*k,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(X,cy,.011*k,0,7);x.fill();x.save();x.translate(X,cy);x.rotate(-a);x.fillStyle=C.ink;for(let j=0;j<6;j++){x.rotate(Math.PI/3);x.fillRect(-3,-.011*k,6,.011*k*.35)}x.strokeStyle=C.y;x.lineWidth=4;x.beginPath();x.moveTo(0,0);x.lineTo(0,-R*k);x.stroke();x.restore()});
+ txt(x,'raio '+nf(R1*1e3)+' mm',x1,18,15);txt(x,'raio '+nf(R2*1e3)+' mm',x2,18,15);txt(x,'v = 4,76 cm/s →',w*.5,by-14,15);
+ $('mR').innerHTML='ω esquerdo = '+nf(w1,2)+' rad/s<br>ω direito = '+nf(w2,2)+' rad/s'};
+
+/* Som */
+let ac,src,an,hg,lg,lp,playing=false;
+function build(){ac=new(window.AudioContext||window.webkitAudioContext)();const sr=ac.sampleRate,bt=.28,m=[440,523.25,659.25,587.33,440,0,392,440,523.25,493.88,392,329.63,440,0,440,0],b=ac.createBuffer(1,Math.floor(sr*bt*m.length),sr),d=b.getChannelData(0);
+ m.forEach((f,i)=>{if(!f)return;const s0=Math.floor(i*bt*sr),ln=Math.floor(bt*sr);for(let k=0;k<ln;k++){const t=k/sr,e=Math.min(1,t*80)*Math.exp(-t*4)*Math.min(1,(bt-t)*60);let v=0;for(let q=1;q<9;q++)v+=Math.sin(2*Math.PI*f*q*t)/q;d[s0+k]+=v*e*.28}const bass=[110,110,87.31,87.31][Math.floor(i/4)%4];for(let k=0;k<ln;k++){const t=k/sr;d[s0+k]+=Math.sin(2*Math.PI*bass*t)*.2*Math.exp(-t*3)*Math.min(1,(bt-t)*60)}});
+ src=ac.createBufferSource();src.buffer=b;src.loop=true;lp=ac.createBiquadFilter();lp.type='lowpass';const mg=ac.createGain();mg.gain.value=.7;an=ac.createAnalyser();an.fftSize=2048;const nb=ac.createBuffer(1,sr*2,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;hg=ac.createGain();const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;
+ const lf=ac.createOscillator();lf.frequency.value=3.2;lg=ac.createGain();lf.connect(lg);lg.connect(src.playbackRate);src.connect(lp);lp.connect(mg);mg.connect(an);ns.connect(hp);hp.connect(hg);hg.connect(an);an.connect(ac.destination);src.start();ns.start();lf.start()}
+function upd(){const v=+$('sV').value;$('sR').innerHTML='v = '+nf(4.76*v,2)+' cm/s<br>lá gravado: 440 Hz<br>lá ouvido: '+nf(440*v,0)+' Hz';if(!ac)return;src.playbackRate.value=v;hg.gain.value=$('sH').checked?.09:0;lg.gain.value=$('sW').checked?.05*v:0;lp.frequency.value=$('sL').checked?900:16000}
+['sV','sH','sW','sL'].forEach(k=>$(k).addEventListener('input',upd));
+function setPlay(p){playing=p;$('sP').textContent=p?'Parar':'Tocar';$('sP').classList.toggle('on',p);if(p){try{if(!ac)build();ac.resume()}catch(e){playing=false;$('sP').textContent='Som indisponível'}upd()}else ac?.suspend()}
+$('sP').onclick=()=>setPlay(!playing);leave.som=()=>setPlay(false);upd();
+draw.som=()=>{const[x,w,h]=fit($('cS'));x.strokeStyle=C.line;x.lineWidth=1.5;x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();x.strokeStyle=playing?C.n:C.soft;x.lineWidth=3;x.beginPath();let d;if(playing&&an){d=new Float32Array(1024);an.getFloatTimeDomainData(d)}for(let i=0;i<512;i++){const v=d?d[i*2]:.22*Math.sin(i*.07)+.08*Math.sin(i*.21),a=i*w/511,b=h/2-Math.max(-1,Math.min(1,v*1.3))*h*.42;i?x.lineTo(a,b):x.moveTo(a,b)}x.stroke();if(!playing)txt(x,'Cliquem em Tocar',w/2,h*.16,17)};
+
+/* conta */
+const st=[...document.querySelectorAll('[data-st]')];let sk=0;const showSt=()=>{st.forEach((e,i)=>e.style.visibility=i<sk?'visible':'hidden');$('cNext').textContent=sk>=st.length?'Esconder passos':'Mostrar próximo passo'};$('cNext').onclick=()=>{sk=sk>=st.length?0:sk+1;showSt()};showSt();
+
+/* quiz */
+const Q=[['Para gravar, o cabeçote transforma corrente em...',['luz','campo magnético','calor','pressão'],1,'É a lei de Oersted: corrente elétrica cria campo magnético.'],
+['Desligamos o campo e a fita continua magnetizada. Como se chama essa magnetização que sobra?',['Indução','Refração','Remanência','Resistência'],2,'A remanência é a memória magnética da fita.'],
+['Um ímã está parado dentro de uma bobina. A tensão induzida é...',['máxima','zero','negativa','depende do ímã'],1,'Sem variação de fluxo não há tensão: ΔΦ = 0.'],
+['Se a fita tocar com o dobro da velocidade, a nota de 440 Hz vira...',['220 Hz','440 Hz','660 Hz','880 Hz'],3,'λ já está gravado. Como f = v/λ, dobrar v dobra f.'],
+['Qual carretel gira com maior velocidade angular?',['O mais cheio','O mais vazio','Os dois iguais','Nenhum gira'],1,'v = ω·r: com v constante, raio menor exige ω maior.'],
+['Por que não devemos deixar a fita perto de um ímã forte?',['Ela derrete','Ela encolhe','Os domínios se reorganizam','Ela perde carga'],2,'O campo externo muda a orientação dos domínios e apaga o som.']];
+let qi=0,sc=[0,0];
+function quiz(){const q=Q[qi];$('qN').textContent='Pergunta '+(qi+1)+' de '+Q.length;$('qQ').textContent=q[0];$('qE').textContent='';$('qO').innerHTML='';q[1].forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{[...$('qO').children].forEach((c,k)=>{c.disabled=true;if(k===q[2])c.classList.add('ok')});if(i!==q[2])b.classList.add('no');$('qE').textContent=(i===q[2]?'Certo! ':'Quase! ')+q[3]};$('qO').append(b)});$('oNn').textContent=sc[0];$('oSs').textContent=sc[1];$('qX').disabled=qi===Q.length-1}
+$('qX').onclick=()=>{if(qi<Q.length-1)qi++;quiz()};$('qZ').onclick=()=>{qi=0;sc=[0,0];quiz()};$('tN').onclick=()=>$('oNn').textContent=++sc[0];$('tS').onclick=()=>$('oSs').textContent=++sc[1];quiz();
+
+/* início */
+let lt=performance.now();function loop(t){const dt=Math.min(.05,Math.max(0,(t-lt)/1000));lt=t;draw[S[cur].id]?.(dt);requestAnimationFrame(loop)}
+const byHash=()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);return i<0?0:i};addEventListener('hashchange',()=>go(byHash(),false));
+go(byHash(),false);requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
